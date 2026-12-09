@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import Phaser from "phaser";
-import { RaceScene } from "./RaceScene";
+import type Phaser from "phaser";
 
 type Props = {
   onReady: (game: Phaser.Game) => void;
@@ -14,27 +13,39 @@ export function GameCanvas({ onReady, onScore, onGameOver }: Props) {
   callbacksRef.current = { onScore, onGameOver };
 
   useEffect(() => {
-    if (!hostRef.current) return;
-    const scene = new RaceScene({
-      onScore: (score, speed) => callbacksRef.current.onScore(score, speed),
-      onGameOver: (score) => callbacksRef.current.onGameOver(score),
+    let game: Phaser.Game | null = null;
+    let cancelled = false;
+
+    void Promise.all([import("phaser"), import("./RaceScene")]).then(([phaserModule, raceModule]) => {
+      if (cancelled || !hostRef.current) return;
+      const PhaserRuntime = phaserModule.default;
+      const scene = new raceModule.RaceScene({
+        onScore: (score, speed) => callbacksRef.current.onScore(score, speed),
+        onGameOver: (score) => callbacksRef.current.onGameOver(score),
+      });
+      game = new PhaserRuntime.Game({
+        type: PhaserRuntime.AUTO,
+        parent: hostRef.current,
+        backgroundColor: "#263b32",
+        scale: {
+          mode: PhaserRuntime.Scale.RESIZE,
+          autoCenter: PhaserRuntime.Scale.CENTER_BOTH,
+          width: window.innerWidth,
+          height: window.innerHeight,
+        },
+        render: { antialias: true, pixelArt: false, roundPixels: true },
+        input: { activePointers: 1 },
+        scene: [scene],
+      });
+      game.events.once("race:ready", () => {
+        if (game) onReady(game);
+      });
     });
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent: hostRef.current,
-      backgroundColor: "#263b32",
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: window.innerWidth,
-        height: window.innerHeight,
-      },
-      render: { antialias: true, pixelArt: false, roundPixels: true },
-      input: { activePointers: 1 },
-      scene: [scene],
-    });
-    game.events.once("race:ready", () => onReady(game));
-    return () => game.destroy(true);
+
+    return () => {
+      cancelled = true;
+      game?.destroy(true);
+    };
   }, [onReady]);
 
   return <div ref={hostRef} className="game-canvas" aria-label="Circuit de course" />;
