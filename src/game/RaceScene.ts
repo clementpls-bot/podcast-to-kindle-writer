@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import type Phaser from "phaser";
 
 type RaceEvents = {
   onScore: (score: number, speed: number) => void;
@@ -8,7 +8,8 @@ type RaceEvents = {
 type SandTrap = { x: number; y: number; width: number; height: number; wobble: number };
 type Particle = { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; size: number; color: number };
 
-export class RaceScene extends Phaser.Scene {
+export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEvents) {
+  return class RaceScene extends PhaserRuntime.Scene {
   private callbacks: RaceEvents;
   private running = false;
   private score = 0;
@@ -35,7 +36,7 @@ export class RaceScene extends Phaser.Scene {
   private lastSkidAt = 0;
   private lastSparkAt = 0;
 
-  constructor(callbacks: RaceEvents) {
+  constructor() {
     super("race");
     this.callbacks = callbacks;
   }
@@ -50,6 +51,12 @@ export class RaceScene extends Phaser.Scene {
     this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
       if (pointer.isDown) this.moveTarget(pointer);
     });
+    this.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
+      if (!this.running) return;
+      if (event.key === "ArrowLeft" || event.key.toLowerCase() === "a") this.targetX = PhaserRuntime.Math.Clamp(this.targetX - this.scale.width * 0.12, -10, this.scale.width + 10);
+      if (event.key === "ArrowRight" || event.key.toLowerCase() === "d") this.targetX = PhaserRuntime.Math.Clamp(this.targetX + this.scale.width * 0.12, -10, this.scale.width + 10);
+      if (event.key.startsWith("Arrow")) event.preventDefault();
+    });
     this.game.events.on("race:start", this.startRace, this);
     this.game.events.on("race:sound", (enabled: boolean) => {
       this.soundEnabled = enabled;
@@ -60,13 +67,14 @@ export class RaceScene extends Phaser.Scene {
       this.carColor = Number.parseInt(color.replace("#", ""), 16);
       this.drawCar();
     });
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
+    this.events.once(PhaserRuntime.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.drawScene();
+    this.game.events.emit("race:ready");
   }
 
   private handleResize() {
     this.playerY = this.scale.height * 0.79;
-    this.playerX = Phaser.Math.Clamp(this.playerX || this.scale.width / 2, -10, this.scale.width + 10);
+    this.playerX = PhaserRuntime.Math.Clamp(this.playerX || this.scale.width / 2, -10, this.scale.width + 10);
     this.targetX = this.playerX;
     this.car?.setPosition(this.playerX, this.playerY);
     this.drawScene();
@@ -161,7 +169,7 @@ export class RaceScene extends Phaser.Scene {
     for (let i = this.traps.length - 1; i >= 0; i--) {
       const trap = this.traps[i]!;
       trap.y += this.speed * dt;
-      const carBox = new Phaser.Geom.Rectangle(this.playerX - 12, this.playerY - 24, 24, 48);
+      const carBox = new PhaserRuntime.Geom.Rectangle(this.playerX - 12, this.playerY - 24, 24, 48);
       const trapBox = new Phaser.Geom.Rectangle(trap.x - trap.width / 2, trap.y - trap.height / 2, trap.width, trap.height);
       if (Phaser.Geom.Intersects.RectangleToRectangle(carBox, trapBox)) { this.endRace(); return; }
       if (trap.y - trap.height / 2 > this.scale.height + 30) this.traps.splice(i, 1);
@@ -311,4 +319,5 @@ export class RaceScene extends Phaser.Scene {
     void this.audioContext?.close();
     this.audioContext = null;
   }
+  };
 }

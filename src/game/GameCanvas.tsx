@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import Phaser from "phaser";
-import { RaceScene } from "./RaceScene";
+import type Phaser from "phaser";
 
 type Props = {
   onReady: (game: Phaser.Game) => void;
@@ -10,32 +9,57 @@ type Props = {
 
 export function GameCanvas({ onReady, onScore, onGameOver }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const callbacksRef = useRef({ onScore, onGameOver });
-  callbacksRef.current = { onScore, onGameOver };
+  const callbacksRef = useRef({ onScore, onGameOver, onReady });
+  callbacksRef.current = { onScore, onGameOver, onReady };
 
   useEffect(() => {
-    if (!hostRef.current) return;
-    const scene = new RaceScene({
-      onScore: (score, speed) => callbacksRef.current.onScore(score, speed),
-      onGameOver: (score) => callbacksRef.current.onGameOver(score),
-    });
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent: hostRef.current,
-      backgroundColor: "#263b32",
-      scale: {
-        mode: Phaser.Scale.RESIZE,
-        autoCenter: Phaser.Scale.CENTER_BOTH,
-        width: window.innerWidth,
-        height: window.innerHeight,
-      },
-      render: { antialias: true, pixelArt: false, roundPixels: true },
-      input: { activePointers: 1 },
-      scene: [scene],
-    });
-    onReady(game);
-    return () => game.destroy(true);
-  }, [onReady]);
+    let game: Phaser.Game | null = null;
+    let cancelled = false;
+
+    async function bootGame() {
+      try {
+        const [phaserModule, raceModule] = await Promise.all([
+          import("phaser"),
+          import("./RaceScene"),
+        ]);
+        if (cancelled || !hostRef.current) return;
+
+        const PhaserRuntime = phaserModule.default;
+        const SceneClass = raceModule.createRaceScene(PhaserRuntime, {
+          onScore: (score, speed) => callbacksRef.current.onScore(score, speed),
+          onGameOver: (score) => callbacksRef.current.onGameOver(score),
+        });
+
+        game = new PhaserRuntime.Game({
+          type: PhaserRuntime.AUTO,
+          parent: hostRef.current,
+          backgroundColor: "#263b32",
+          scale: {
+            mode: PhaserRuntime.Scale.RESIZE,
+            autoCenter: PhaserRuntime.Scale.CENTER_BOTH,
+            width: window.innerWidth,
+            height: window.innerHeight,
+          },
+          render: { antialias: true, pixelArt: false, roundPixels: true },
+          input: { activePointers: 1 },
+          scene: [SceneClass],
+        });
+
+        game.events.once("race:ready", () => {
+          if (game && !cancelled) callbacksRef.current.onReady(game);
+        });
+      } catch (error) {
+        console.error("Apex Run: impossible de charger le moteur de jeu.", error);
+      }
+    }
+
+    void bootGame();
+    return () => {
+      cancelled = true;
+      game?.destroy(true);
+      game = null;
+    };
+  }, []);
 
   return <div ref={hostRef} className="game-canvas" aria-label="Circuit de course" />;
 }
