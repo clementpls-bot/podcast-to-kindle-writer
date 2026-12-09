@@ -148,7 +148,7 @@ function GameHome() {
                   })}
                 </div>
               )}
-              <div className="control-hint"><span className="finger-icon">↔</span> GLISSE TON DOIGT POUR DIRIGER</div>
+              <div className="control-hint"><span className="finger-icon">↔</span> GLISSE, SOURIS OU FLÈCHES POUR DIRIGER</div>
             </section>
           ) : (
             <section className="menu-card result-card">
