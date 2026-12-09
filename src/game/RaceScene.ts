@@ -12,6 +12,7 @@ export class RaceScene extends Phaser.Scene {
   private callbacks: RaceEvents;
   private running = false;
   private score = 0;
+  private distance = 0;
   private speed = 270;
   private elapsed = 0;
   private spawnTimer = 0;
@@ -65,14 +66,14 @@ export class RaceScene extends Phaser.Scene {
 
   private handleResize() {
     this.playerY = this.scale.height * 0.79;
-    this.playerX = Phaser.Math.Clamp(this.playerX || this.scale.width / 2, -22, this.scale.width + 22);
+    this.playerX = Phaser.Math.Clamp(this.playerX || this.scale.width / 2, -10, this.scale.width + 10);
     this.targetX = this.playerX;
     this.car?.setPosition(this.playerX, this.playerY);
     this.drawScene();
   }
 
   private moveTarget(pointer: Phaser.Input.Pointer) {
-    if (this.running) this.targetX = Phaser.Math.Clamp(pointer.x, -22, this.scale.width + 22);
+    if (this.running) this.targetX = Phaser.Math.Clamp(pointer.x, -10, this.scale.width + 10);
   }
 
   private createCar() {
@@ -115,6 +116,7 @@ export class RaceScene extends Phaser.Scene {
   private startRace() {
     this.running = true;
     this.score = 0;
+    this.distance = 0;
     this.speed = 270;
     this.elapsed = 0;
     this.spawnTimer = 0.8;
@@ -135,8 +137,9 @@ export class RaceScene extends Phaser.Scene {
     if (!this.running) { this.drawScene(); return; }
     const dt = Math.min(deltaMs / 1000, 0.04);
     this.elapsed += dt;
-    this.score = Math.floor(this.elapsed * 10);
     this.speed = 270 + Math.min(this.score * 1.65, 560);
+    this.distance += (this.speed * dt) / 27;
+    this.score = Math.floor(this.distance);
     this.roadOffset = (this.roadOffset + this.speed * dt) % 72;
 
     const oldX = this.playerX;
