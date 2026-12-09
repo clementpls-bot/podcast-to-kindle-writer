@@ -24,7 +24,8 @@ export function GameCanvas({ onReady, onScore, onGameOver }: Props) {
         ]);
         if (cancelled || !hostRef.current) return;
 
-        const PhaserRuntime = phaserModule.default;
+        const PhaserRuntime = (phaserModule as unknown as { default?: typeof Phaser }).default
+          ?? (phaserModule as unknown as typeof Phaser);
         const SceneClass = raceModule.createRaceScene(PhaserRuntime, {
           onScore: (score, speed) => callbacksRef.current.onScore(score, speed),
           onGameOver: (score) => callbacksRef.current.onGameOver(score),

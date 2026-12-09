@@ -23,11 +23,11 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
   private playerY = 0;
   private traps: SandTrap[] = [];
   private particles: Particle[] = [];
-  private roadGraphics!: Phaser.GameObjects.Graphics;
-  private trapGraphics!: Phaser.GameObjects.Graphics;
-  private effectGraphics!: Phaser.GameObjects.Graphics;
-  private car!: Phaser.GameObjects.Container;
-  private carGraphics!: Phaser.GameObjects.Graphics;
+  private roadGraphics!: PhaserRuntime.GameObjects.Graphics;
+  private trapGraphics!: PhaserRuntime.GameObjects.Graphics;
+  private effectGraphics!: PhaserRuntime.GameObjects.Graphics;
+  private car!: PhaserRuntime.GameObjects.Container;
+  private carGraphics!: PhaserRuntime.GameObjects.Graphics;
   private carColor = 0xd9363e;
   private soundEnabled = true;
   private audioContext: AudioContext | null = null;
@@ -48,7 +48,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
     this.createCar();
     this.scale.on("resize", this.handleResize, this);
     this.input.on("pointerdown", this.moveTarget, this);
-    this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
+    this.input.on("pointermove", (pointer: PhaserRuntime.Input.Pointer) => {
       if (pointer.isDown) this.moveTarget(pointer);
     });
     this.input.keyboard?.on("keydown", (event: KeyboardEvent) => {
@@ -80,8 +80,8 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
     this.drawScene();
   }
 
-  private moveTarget(pointer: Phaser.Input.Pointer) {
-    if (this.running) this.targetX = Phaser.Math.Clamp(pointer.x, -10, this.scale.width + 10);
+  private moveTarget(pointer: PhaserRuntime.Input.Pointer) {
+    if (this.running) this.targetX = PhaserRuntime.Math.Clamp(pointer.x, -10, this.scale.width + 10);
   }
 
   private createCar() {
@@ -151,12 +151,12 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
     this.roadOffset = (this.roadOffset + this.speed * dt) % 72;
 
     const oldX = this.playerX;
-    this.playerX = Phaser.Math.Linear(this.playerX, this.targetX, Math.min(1, dt * 13));
+    this.playerX = PhaserRuntime.Math.Linear(this.playerX, this.targetX, Math.min(1, dt * 13));
     this.car.setPosition(this.playerX, this.playerY);
     const lateralSpeed = Math.abs(this.playerX - oldX) / Math.max(dt, 0.001);
     if (lateralSpeed > 360 && this.elapsed - this.lastSkidAt > 0.08) {
       this.lastSkidAt = this.elapsed;
-      this.addParticle(this.playerX + Phaser.Math.Between(-9, 9), this.playerY + 22, 0, 20, 0.45, 3, 0x202326);
+      this.addParticle(this.playerX + PhaserRuntime.Math.Between(-9, 9), this.playerY + 22, 0, 20, 0.45, 3, 0x202326);
     }
 
     this.spawnTimer -= dt;
@@ -170,8 +170,8 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       const trap = this.traps[i]!;
       trap.y += this.speed * dt;
       const carBox = new PhaserRuntime.Geom.Rectangle(this.playerX - 12, this.playerY - 24, 24, 48);
-      const trapBox = new Phaser.Geom.Rectangle(trap.x - trap.width / 2, trap.y - trap.height / 2, trap.width, trap.height);
-      if (Phaser.Geom.Intersects.RectangleToRectangle(carBox, trapBox)) { this.endRace(); return; }
+      const trapBox = new PhaserRuntime.Geom.Rectangle(trap.x - trap.width / 2, trap.y - trap.height / 2, trap.width, trap.height);
+      if (PhaserRuntime.Geom.Intersects.RectangleToRectangle(carBox, trapBox)) { this.endRace(); return; }
       if (trap.y - trap.height / 2 > this.scale.height + 30) this.traps.splice(i, 1);
     }
 
@@ -179,7 +179,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
     if (nearKerb && this.elapsed - this.lastSparkAt > 0.09) {
       this.lastSparkAt = this.elapsed;
       const side = this.playerX < road.left + 18 ? 1 : -1;
-      this.addParticle(this.playerX + side * 13, this.playerY + Phaser.Math.Between(-8, 12), side * Phaser.Math.Between(35, 100), Phaser.Math.Between(-100, 25), 0.28, 2.4, 0xffc45b);
+      this.addParticle(this.playerX + side * 13, this.playerY + PhaserRuntime.Math.Between(-8, 12), side * PhaserRuntime.Math.Between(35, 100), PhaserRuntime.Math.Between(-100, 25), 0.28, 2.4, 0xffc45b);
     }
 
     this.updateParticles(dt);
@@ -197,10 +197,10 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
 
   private spawnTrap() {
     const road = this.roadBounds();
-    const width = Phaser.Math.Between(68, Math.max(88, Math.floor(road.width * 0.36)));
+    const width = PhaserRuntime.Math.Between(68, Math.max(88, Math.floor(road.width * 0.36)));
     const margin = width / 2 + 22;
-    const x = Phaser.Math.Between(Math.floor(road.left + margin), Math.floor(road.right - margin));
-    const height = Phaser.Math.Between(92, 152);
+    const x = PhaserRuntime.Math.Between(Math.floor(road.left + margin), Math.floor(road.right - margin));
+    const height = PhaserRuntime.Math.Between(92, 152);
     this.traps.push({ x, y: -height, width, height, wobble: Math.random() * 10 });
   }
 
@@ -217,7 +217,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       if (p.life <= 0) this.particles.splice(i, 1);
     }
     if (this.running && Math.random() < 0.45) {
-      this.addParticle(this.playerX + Phaser.Math.Between(-4, 4), this.playerY + 30, Phaser.Math.Between(-8, 8), 45, 0.7, Phaser.Math.Between(3, 6), 0x9ca3a6);
+      this.addParticle(this.playerX + PhaserRuntime.Math.Between(-4, 4), this.playerY + 30, PhaserRuntime.Math.Between(-8, 8), 45, 0.7, PhaserRuntime.Math.Between(3, 6), 0x9ca3a6);
     }
   }
 

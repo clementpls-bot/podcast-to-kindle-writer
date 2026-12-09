@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { QueryClientProvider } from "@tanstack/react-query";
-import React, { type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -37,7 +37,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function NotFoundRedirect() {
   const navigate = useNavigate();
-  React.useEffect(() => { void navigate({ to: "/", replace: true }); }, [navigate]);
+  useEffect(() => { void navigate({ to: "/", replace: true }); }, [navigate]);
   return null;
 }
 
