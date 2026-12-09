@@ -33,7 +33,6 @@ export class RaceScene extends Phaser.Scene {
   private engineGain: GainNode | null = null;
   private lastSkidAt = 0;
   private lastSparkAt = 0;
-  private lastTireSoundAt = 0;
 
   constructor(callbacks: RaceEvents) {
     super("race");
@@ -62,7 +61,6 @@ export class RaceScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.drawScene();
-    this.game.events.emit("race:ready");
   }
 
   private handleResize() {
@@ -148,10 +146,6 @@ export class RaceScene extends Phaser.Scene {
     if (lateralSpeed > 360 && this.elapsed - this.lastSkidAt > 0.08) {
       this.lastSkidAt = this.elapsed;
       this.addParticle(this.playerX + Phaser.Math.Between(-9, 9), this.playerY + 22, 0, 20, 0.45, 3, 0x202326);
-      if (this.elapsed - this.lastTireSoundAt > 0.35) {
-        this.lastTireSoundAt = this.elapsed;
-        this.playEffect("skid");
-      }
     }
 
     this.spawnTimer -= dt;
@@ -274,7 +268,6 @@ export class RaceScene extends Phaser.Scene {
   private endRace() {
     if (!this.running) return;
     this.running = false;
-    this.playEffect("crash");
     this.stopEngine();
     this.car.setVisible(false);
     this.callbacks.onGameOver(this.score);
@@ -294,25 +287,6 @@ export class RaceScene extends Phaser.Scene {
       this.engineOscillator.connect(this.engineGain);
       this.engineGain.connect(this.audioContext.destination);
       this.engineOscillator.start();
-    } catch { /* Audio is optional; the game remains playable if blocked. */ }
-  }
-
-  private playEffect(kind: "skid" | "crash") {
-    if (!this.soundEnabled || typeof window === "undefined") return;
-    try {
-      this.audioContext ??= new AudioContext();
-      const now = this.audioContext.currentTime;
-      const oscillator = this.audioContext.createOscillator();
-      const gain = this.audioContext.createGain();
-      oscillator.type = kind === "crash" ? "triangle" : "sawtooth";
-      oscillator.frequency.setValueAtTime(kind === "crash" ? 150 : 115, now);
-      oscillator.frequency.exponentialRampToValueAtTime(kind === "crash" ? 42 : 75, now + (kind === "crash" ? 0.38 : 0.16));
-      gain.gain.setValueAtTime(kind === "crash" ? 0.11 : 0.035, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === "crash" ? 0.4 : 0.18));
-      oscillator.connect(gain);
-      gain.connect(this.audioContext.destination);
-      oscillator.start(now);
-      oscillator.stop(now + (kind === "crash" ? 0.42 : 0.2));
     } catch { /* Audio is optional; the game remains playable if blocked. */ }
   }
 

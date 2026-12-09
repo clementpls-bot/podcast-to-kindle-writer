@@ -32,6 +32,11 @@ function GameHome() {
   const [sound, setSound] = useState(true);
   const [carColor, setCarColor] = useState("red");
   const [showGarage, setShowGarage] = useState(false);
+  const [gameReady, setGameReady] = useState(false);
+  const soundRef = useRef(sound);
+  const colorRef = useRef(carColor);
+  soundRef.current = sound;
+  colorRef.current = carColor;
 
   useEffect(() => {
     setRecord(readNumber(RECORD_KEY, 0));
@@ -41,6 +46,10 @@ function GameHome() {
 
   const onReady = useCallback((game: Phaser.Game) => {
     gameRef.current = game;
+    setGameReady(true);
+    game.events.emit("race:sound", soundRef.current);
+    const selected = CAR_COLORS.find((item) => item.id === colorRef.current) ?? CAR_COLORS[0]!;
+    game.events.emit("race:color", selected.color);
   }, []);
 
   useEffect(() => {
@@ -67,9 +76,11 @@ function GameHome() {
   }, []);
 
   const startGame = () => {
+    const game = gameRef.current;
+    if (!gameReady || !game) return;
     setScore(0);
     setGameState("playing");
-    gameRef.current?.events.emit("race:start");
+    game.events.emit("race:start");
   };
 
   const toggleSound = () => {
@@ -116,7 +127,7 @@ function GameHome() {
               <div className="eyebrow"><span /> ARCADE RACING</div>
               <h1>NE LÂCHE<br /><em>JAMAIS</em><br />LA ROUTE.</h1>
               <p>Un circuit. Des pièges. Ton meilleur score à battre.</p>
-              <button className="primary-button" onClick={startGame}><Play size={18} fill="currentColor" /> LANCER LA COURSE</button>
+              <button className="primary-button" onClick={startGame} disabled={!gameReady}><Play size={18} fill="currentColor" /> {gameReady ? "LANCER LA COURSE" : "CHARGEMENT…"}</button>
               <div className="menu-stats">
                 <div><Trophy size={17} /><span>RECORD PERSONNEL</span><strong>{record.toLocaleString("fr-FR")} m</strong></div>
                 <div><Flag size={17} /><span>COULEURS DÉBLOQUÉES</span><strong>{unlocked.length}/{CAR_COLORS.length}</strong></div>
