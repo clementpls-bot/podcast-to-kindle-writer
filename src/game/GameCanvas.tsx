@@ -33,7 +33,7 @@ export function GameCanvas({ onReady, onScore, onGameOver }: Props) {
       input: { activePointers: 1 },
       scene: [scene],
     });
-    onReady(game);
+    game.events.once("race:ready", () => onReady(game));
     return () => game.destroy(true);
   }, [onReady]);
 

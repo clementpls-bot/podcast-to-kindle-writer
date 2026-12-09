@@ -61,6 +61,7 @@ export class RaceScene extends Phaser.Scene {
     });
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, this.shutdown, this);
     this.drawScene();
+    this.game.events.emit("race:ready");
   }
 
   private handleResize() {
