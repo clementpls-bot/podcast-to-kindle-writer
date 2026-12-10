@@ -26,7 +26,7 @@ function GameHome() {
   const gameRef = useRef<Phaser.Game | null>(null);
   const [state, setState] = useState<"menu" | "playing" | "paused" | "over">("menu");
   const [score, setScore] = useState(0);
-  const [speed, setSpeed] = useState(270);
+  const [speed, setSpeed] = useState(0);
   const [record, setRecord] = useState(0);
   const [coins, setCoins] = useState(0);
   const [earned, setEarned] = useState(0);
