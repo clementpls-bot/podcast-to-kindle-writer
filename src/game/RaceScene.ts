@@ -189,7 +189,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       const dt = Math.min(deltaMs / 1000, 0.04);
       this.elapsed += dt;
       // World movement is twice as fast as the previous build. The HUD uses a separate, realistic 0–250 km/h scale.
-      this.speed = this.baseGameSpeed + Math.min(this.score * 3.3, this.maxGameSpeed - this.baseGameSpeed);
+      this.speed = this.baseGameSpeed + Math.min(this.score * 1.65, this.maxGameSpeed - this.baseGameSpeed);
       this.distance += (this.speed * dt) / 54;
       this.score = Math.floor(this.distance);
       // Keep a continuous distance counter. Each visual layer wraps on its own exact tile period.
