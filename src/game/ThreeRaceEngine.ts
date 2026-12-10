@@ -250,7 +250,7 @@ export class ThreeRaceEngine implements SceneHandle {
     this.car.rotation.z = THREE.MathUtils.damp(this.car.rotation.z, (this.targetX - this.playerX) * -0.055, 5, dt);
     // The 3D world uses a gentler scale than the internal speedometer value.
     // This keeps the visual approach speed readable and gives the player time to react.
-    const worldSpeed = this.speed * 0.007;
+    const worldSpeed = this.speed * 0.0014;
     for (const curb of this.kerbs) {
       curb.position.z += worldSpeed;
       if (curb.position.z > 15) curb.position.z -= 114.4;
