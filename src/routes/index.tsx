@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import type Phaser from "phaser";
+import type { GameHandle } from "@/game/GameCanvas";
 import { GameCanvas } from "@/game/GameCanvas";
 import { Volume2, VolumeX, Trophy, Flag, Play, Pause, Store, UserRound, Settings, Award, Coins, X, Home, Music2, Check, ChevronRight } from "lucide-react";
 
@@ -23,7 +23,7 @@ const playerId = () => {
 const owned = (id: string, price: number) => price === 0 || (typeof window !== "undefined" && localStorage.getItem("apex-run:owned:" + id) === "yes");
 
 function GameHome() {
-  const gameRef = useRef<Phaser.Game | null>(null);
+  const gameRef = useRef<GameHandle | null>(null);
   const [state, setState] = useState<"menu" | "playing" | "paused" | "over">("menu");
   const [score, setScore] = useState(0);
   const [speed, setSpeed] = useState(0);
@@ -94,7 +94,7 @@ function GameHome() {
     void refreshRank();
   }, [refreshRank]);
 
-  const onReady = useCallback((game: Phaser.Game) => {
+  const onReady = useCallback((game: GameHandle) => {
     gameRef.current = game; setReady(true);
     game.events.emit("race:sound", soundRef.current);
     const selected = COLORS.find((item) => item.id === colorRef.current) || COLORS[0]!;
