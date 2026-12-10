@@ -105,9 +105,20 @@ export class ThreeRaceEngine implements SceneHandle {
     grass.rotation.x = -Math.PI / 2; grass.position.y = -0.16; grass.receiveShadow = true;
     this.scene.add(grass);
 
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(this.roadWidth, 190), this.material(0x343b3e, 0.94));
-    road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -45); road.receiveShadow = true;
-    this.scene.add(road);
+    const asphaltCanvas = document.createElement("canvas"); asphaltCanvas.width = 512; asphaltCanvas.height = 512;
+    const asphaltCtx = asphaltCanvas.getContext("2d")!; asphaltCtx.fillStyle = "#343a3d"; asphaltCtx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 22000; i++) {
+      const shade = Math.floor(35 + Math.random() * 45);
+      asphaltCtx.fillStyle = "rgba(" + shade + "," + shade + "," + (shade + 2) + "," + (0.08 + Math.random() * 0.18) + ")";
+      const x = Math.random() * 512, y = Math.random() * 512, size = Math.random() * 1.8 + 0.3;
+      asphaltCtx.fillRect(x, y, size, size);
+    }
+    const asphaltTexture = new THREE.CanvasTexture(asphaltCanvas);
+    asphaltTexture.colorSpace = THREE.SRGBColorSpace; asphaltTexture.wrapS = asphaltTexture.wrapT = THREE.RepeatWrapping;
+    asphaltTexture.repeat.set(2, 18); asphaltTexture.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    const roadMaterial = new THREE.MeshPhysicalMaterial({ map: asphaltTexture, color: 0xc3c8c8, roughness: 0.82, metalness: 0.025, clearcoat: 0.08 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(this.roadWidth, 190), roadMaterial);
+    road.rotation.x = -Math.PI / 2; road.position.set(0, 0, -45); this.scene.add(road);
 
     const asphaltPatch = new THREE.Mesh(new THREE.PlaneGeometry(this.roadWidth - 0.22, 190), this.material(0x41484a, 0.98));
     asphaltPatch.rotation.x = -Math.PI / 2; asphaltPatch.position.set(0, 0.008, -45);
@@ -278,7 +289,7 @@ export class ThreeRaceEngine implements SceneHandle {
       obstacle.lane = THREE.MathUtils.randFloat(-3.1, 3.1);
       obstacle.group.position.x = obstacle.lane;
       this.obstacles.push(obstacle);
-      this.spawnTimer = Math.max(1.45, 2.4 - this.score * 0.00065) + Math.random() * 0.55;
+      this.spawnTimer = 4.5 + Math.random() * 4.5;
     }
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const item = this.obstacles[i]!;
