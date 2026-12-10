@@ -16,3 +16,47 @@
 @media(min-width:700px){.home-screen{padding-left:max(5vw,36px);padding-right:max(5vw,36px)}.sketch-car-area{min-height:300px}.sketch-dock{min-height:94px}.sketch-player-strip{margin-top:20px}}
 @media(max-height:650px){.sketch-player-strip{margin-top:7px;padding:7px 10px}.sketch-car-area{min-height:130px}.sketch-dock{min-height:60px}.pause-left,.pause-right{padding:13px}.pause-tools{margin-top:12px;gap:5px}.resume-button{margin-top:12px}}
 @media(max-width:420px){.pause-board{width:min(96vw,390px)}.pause-left,.pause-right{padding:14px}.pause-tools{gap:6px}.pause-right>div{font-size:8px}.sketch-dock{grid-template-columns:38% 62%}}
+
+/* Arcade premium refresh: brighter palette, softer panels and playful mobile-game hierarchy */
+:root{--lime:#d8ff65;--coral:#ff765f;--cyan:#6de7ef;--violet:#a88bff}
+.game-shell{background:#101a25}
+.home-screen{padding:clamp(18px,3vw,34px) clamp(18px,5vw,76px) max(18px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 42%,#35536b9c 0%,#172b3bea 48%,#101b2af7 100%)}
+.sketch-header{min-height:54px}
+.profile-avatar{width:44px;height:44px;border:2px solid #ffffff50;background:linear-gradient(145deg,#5de1dc,#4779dc);color:white;box-shadow:0 5px 18px #42c8d455}
+.sketch-profile strong{font-size:13px;letter-spacing:.1em}
+.sketch-coins{padding:9px 15px;border:1px solid #ffe08c66;border-radius:22px;background:linear-gradient(135deg,#604c25,#302a25);color:#ffe28b;box-shadow:0 5px 18px #0003}
+.sketch-player-strip{border:1px solid #9de9ef55;border-radius:15px;background:linear-gradient(110deg,#ffffff18,#ffffff08);box-shadow:0 8px 24px #07111b44;backdrop-filter:blur(12px)}
+.player-pseudo{font-size:14px}.player-ranking{color:#b4d2df}.sketch-player-strip>strong{color:#d8ff65}
+.sketch-car-area{perspective:900px}
+.showcase-car{filter:drop-shadow(0 22px 24px #02070c99);transform:rotateX(8deg) rotateZ(-5deg);transition:transform .35s}
+.sketch-dock{min-height:96px;padding:8px;border:1px solid #ffffff3b;border-radius:22px;background:linear-gradient(120deg,#263f58ed,#17283cf2);box-shadow:0 14px 36px #0006;backdrop-filter:blur(14px)}
+.sketch-dock:after{display:none}
+.sketch-shop-button,.sketch-track-button{border-radius:16px;transition:transform .18s,filter .18s}
+.sketch-shop-button{justify-content:center;margin-right:8px;background:linear-gradient(145deg,#ff9a6b,#f05e71);color:#fff;box-shadow:inset 0 1px #ffffff66,0 6px 15px #f05e7144}
+.sketch-track-button{justify-content:center;gap:12px;margin-left:8px;background:linear-gradient(145deg,#d9ff72,#8fdc69);color:#193323;font-size:20px;box-shadow:inset 0 1px #ffffffa8,0 7px 18px #9ee96a55}
+.sketch-shop-button:active,.sketch-track-button:active{transform:scale(.97)}
+.last-run-card{border:1px solid #ffe08c55;border-radius:16px;background:linear-gradient(110deg,#423a2b,#202c35);box-shadow:0 8px 20px #0004}
+.sheet-backdrop{align-items:center;background:#06101acb}
+.shop-sheet,.profile-sheet{border:1px solid #9ce8f055;border-radius:24px;background:linear-gradient(150deg,#233e55,#142537);box-shadow:0 25px 90px #000a}
+.sheet-heading h2{font-size:28px;letter-spacing:.02em}
+.close-button{border-radius:12px;background:#ffffff12}
+.shop-preview{border-radius:18px;background:radial-gradient(ellipse at 50% 45%,#69d6e52b,transparent 68%),#ffffff0a}
+.color-card{border-radius:15px;background:linear-gradient(145deg,#ffffff13,#ffffff05)}
+.color-card.equipped{border-color:#d8ff65;background:#d8ff6514;box-shadow:0 0 0 1px #d8ff6533}
+.swatch-car{filter:drop-shadow(0 5px 5px #0008)}
+.pseudo-editor input,.pseudo-editor button{border-radius:10px}
+.profile-tabs button{border-radius:12px}
+.achievement-list>div:not(.leaderboard-mini){border-radius:12px}
+.leaderboard-mini{border-radius:14px;background:#07152255}
+.race-topline{top:max(18px,env(safe-area-inset-top));left:18px;right:18px;gap:10px}
+.race-score,.race-speed{min-width:110px;border:1px solid #ffffff44;border-radius:16px;background:linear-gradient(135deg,#15283bdc,#101c2ddd);box-shadow:0 8px 24px #0004}
+.race-score strong,.race-speed strong{font-size:27px}
+.pause-button{border:1px solid #ffffff65;background:linear-gradient(145deg,#ff9b72,#ed5d70);box-shadow:0 6px 18px #0005}
+.race-controls-hint{padding:9px 16px;border:1px solid #ffffff30;border-radius:30px;background:#142b3c99;backdrop-filter:blur(8px)}
+.pause-board{border:1px solid #9de9ef55;border-radius:22px;background:linear-gradient(140deg,#1d3850,#101f31);box-shadow:0 25px 90px #000a}
+.pause-left{background:linear-gradient(145deg,#2c5069,#1c354c)}
+.pause-tools button{border-radius:13px;background:#ffffff12}
+.resume-button,.game-over-overlay section>button{border-radius:13px;background:linear-gradient(100deg,#dcff78,#8ee1a0);box-shadow:0 7px 20px #9de96a44}
+.game-over-overlay section{border:1px solid #9de9ef55;border-radius:24px;background:linear-gradient(145deg,#203b53f5,#101e30f5)}
+.game-over-overlay h2 em{color:#d8ff65}
+@media(min-width:700px){.home-screen{padding-left:max(7vw,50px);padding-right:max(7vw,50px)}.sketch-dock{width:min(100%,650px);align-self:center}.sketch-car-area{min-height:340px}.showcase-car{width:min(16vw,230px)}}

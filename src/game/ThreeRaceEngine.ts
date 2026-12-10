@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 type RaceEvents = {
   onScore: (score: number, speed: number) => void;
@@ -14,7 +15,8 @@ export class ThreeRaceEngine implements SceneHandle {
   private camera = new THREE.PerspectiveCamera(48, 1, 0.1, 260);
   private clock = new THREE.Clock();
   private car = new THREE.Group();
-  private carPaint!: THREE.MeshStandardMaterial;
+  private carPaint!: THREE.MeshPhysicalMaterial;
+  private environmentTarget: THREE.WebGLRenderTarget | null = null;
   private obstacles: Obstacle[] = [];
   private scenery: THREE.Group[] = [];
   private kerbs: THREE.Mesh[] = [];
@@ -48,28 +50,27 @@ export class ThreeRaceEngine implements SceneHandle {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
     this.renderer.setSize(host.clientWidth, host.clientHeight);
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.enabled = false;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.12;
+    this.renderer.toneMappingExposure = 1.18;
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.environmentTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+    this.scene.environment = this.environmentTarget.texture;
+    pmrem.dispose();
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
     host.appendChild(this.renderer.domElement);
 
-    this.scene.background = new THREE.Color(0x9eb7bd);
-    this.scene.fog = new THREE.Fog(0x9eb7bd, 52, 175);
+    this.scene.background = new THREE.Color(0x9ab8ca);
+    this.scene.fog = new THREE.Fog(0x9ab8ca, 95, 235);
     this.camera.position.set(0, 15, 17);
     this.camera.lookAt(0, 0, -9);
 
     this.scene.add(new THREE.HemisphereLight(0xe5f2ff, 0x526047, 2.0));
     const sun = new THREE.DirectionalLight(0xffedcf, 3.2);
     sun.position.set(-12, 24, 8);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
-    sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
-    sun.shadow.bias = -0.00025;
+    sun.castShadow = false;
     this.scene.add(sun);
 
     this.buildWorld();
@@ -156,9 +157,9 @@ export class ThreeRaceEngine implements SceneHandle {
   }
 
   private buildCar() {
-    this.carPaint = new THREE.MeshPhysicalMaterial({ color: 0xd9363e, roughness: 0.24, metalness: 0.58, clearcoat: 1, clearcoatRoughness: 0.12 });
-    const dark = this.material(0x101518, 0.52, 0.35);
-    const glass = new THREE.MeshPhysicalMaterial({ color: 0x183342, roughness: 0.12, metalness: 0.35, clearcoat: 1 });
+    this.carPaint = new THREE.MeshPhysicalMaterial({ color: 0xd9363e, roughness: 0.19, metalness: 0.42, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.8 });
+    const dark = this.material(0x101518, 0.32, 0.55);
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x102d3c, roughness: 0.06, metalness: 0.18, transmission: 0.08, clearcoat: 1 });
     const bodyShape = new THREE.Shape();
     bodyShape.moveTo(-0.42, 0.08); bodyShape.lineTo(-0.76, 0.12); bodyShape.lineTo(-0.91, 0.29);
     bodyShape.lineTo(-0.84, 0.55); bodyShape.lineTo(-0.62, 0.72); bodyShape.lineTo(0.62, 0.72);
@@ -196,18 +197,23 @@ export class ThreeRaceEngine implements SceneHandle {
 
   private buildObstacle(): Obstacle {
     const group = new THREE.Group();
-    const width = 1.65 + Math.random() * 0.55;
-    const depth = 1.6 + Math.random() * 0.85;
-    const base = new THREE.Mesh(new THREE.BoxGeometry(width, 0.7, depth), this.material(0x9a7650, 0.86));
-    base.position.y = 0.36; base.castShadow = true; base.receiveShadow = true; group.add(base);
-    const top = new THREE.Mesh(new THREE.BoxGeometry(width * 0.88, 0.28, depth * 0.78), this.material(0xc6a276, 0.9));
-    top.position.y = 0.82; top.castShadow = true; group.add(top);
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(width * 0.9, 0.08, 0.12), this.material(0xe8d6b3));
-    stripe.position.set(0, 0.98, 0); group.add(stripe);
-    group.position.set(0, 0, -88); this.scene.add(group);
-    return { group, lane: 0, width, depth };
+    const width = 2.4 + Math.random() * 2.1;
+    const depth = 4.5 + Math.random() * 5.5;
+    const canvas = document.createElement("canvas"); canvas.width = 512; canvas.height = 512;
+    const ctx = canvas.getContext("2d")!; ctx.fillStyle = "#b99a65"; ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 14000; i++) {
+      const a = 0.025 + Math.random() * 0.12;
+      ctx.fillStyle = Math.random() > 0.5 ? "rgba(91,66,34," + a + ")" : "rgba(239,211,157," + a + ")";
+      const x = Math.random() * 512, y = Math.random() * 512, r = Math.random() * 2.2 + 0.3;
+      ctx.fillRect(x, y, r, r);
+    }
+    const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.anisotropy = 8;
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(width, depth), new THREE.MeshStandardMaterial({ map: texture, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 }));
+    sand.rotation.x = -Math.PI / 2; sand.position.y = 0.026; group.add(sand);
+    group.position.set(THREE.MathUtils.randFloat(-3.1, 3.1), 0, -88); this.scene.add(group);
+    return { group, lane: group.position.x, width, depth };
   }
-
   private bindInput() {
     const canvas = this.renderer.domElement;
     canvas.addEventListener("pointerdown", this.onPointerDown);
@@ -277,9 +283,7 @@ export class ThreeRaceEngine implements SceneHandle {
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const item = this.obstacles[i]!;
       item.group.position.z += worldSpeed;
-      const hitX = Math.abs(item.group.position.x - this.playerX) < (item.width * 0.48 + 0.76);
-      const hitZ = Math.abs(item.group.position.z - this.car.position.z) < (item.depth * 0.48 + 1.45);
-      if (hitX && hitZ) { this.endRace(); return; }
+      // Sand is only a surface variation on the asphalt, not a solid obstacle.
       if (item.group.position.z > 17) { this.scene.remove(item.group); this.obstacles.splice(i, 1); }
     }
     const onKerb = Math.abs(this.playerX) > 3.55;
@@ -319,6 +323,7 @@ export class ThreeRaceEngine implements SceneHandle {
     this.scene.traverse((object) => {
       if (object instanceof THREE.Mesh) { object.geometry.dispose(); const mats = Array.isArray(object.material) ? object.material : [object.material]; mats.forEach((m) => m.dispose()); }
     });
+    this.environmentTarget?.dispose();
     this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }
