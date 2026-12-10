@@ -43,7 +43,6 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
     private effectGraphics!: Phaser.GameObjects.Graphics;
     private car!: Phaser.GameObjects.Container;
     private carGraphics!: Phaser.GameObjects.Graphics;
-    private bridgeLabel!: Phaser.GameObjects.Text;
     private carColor = 0xd9363e;
     private soundEnabled = true;
     private audioContext: AudioContext | null = null;
@@ -59,10 +58,6 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       this.obstacleGraphics = this.add.graphics().setDepth(3);
       this.effectGraphics = this.add.graphics().setDepth(8);
       this.createCar();
-      this.bridgeLabel = this.add.text(0, 0, "IMOLA", {
-        fontFamily: "Arial, sans-serif", fontSize: "16px", fontStyle: "900",
-        color: "#f4f1e8", letterSpacing: 5, stroke: "#202725", strokeThickness: 3,
-      }).setOrigin(0.5).setDepth(5);
       this.scale.on("resize", this.handleResize, this);
       this.input.on("pointerdown", this.moveTarget, this);
       this.input.on("pointermove", (pointer: Phaser.Input.Pointer) => {
@@ -194,7 +189,8 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       this.speed = 270 + Math.min(this.score * 1.65, 560);
       this.distance += (this.speed * dt) / 27;
       this.score = Math.floor(this.distance);
-      this.scroll = (this.scroll + this.speed * dt) % 120;
+      // Keep a continuous distance counter. Each visual layer wraps on its own exact tile period.
+      this.scroll += this.speed * dt;
 
       this.playerX = PhaserRuntime.Math.Linear(this.playerX, this.targetX, Math.min(1, dt * 5.8));
       this.car.setPosition(this.playerX, this.playerY);
@@ -287,7 +283,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       g.fillStyle(0x31543a, 1);
       g.fillRect(0, 0, w, h);
       g.fillStyle(0x294832, 1);
-      for (let y = -100 + this.scroll * 0.35; y < h + 100; y += 118) {
+      for (let y = -118 + ((this.scroll * 0.35) % 118); y < h + 118; y += 118) {
         g.fillEllipse(road.left * 0.38, y, 44, 13);
         g.fillEllipse(road.right + (w - road.right) * 0.62, y + 48, 52, 16);
       }
@@ -299,14 +295,16 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       g.fillStyle(0x30383a, 1);
       g.fillRect(road.left + 18, 0, road.width - 36, h);
       g.fillStyle(0x41494a, 0.2);
-      for (let y = -80 + this.scroll; y < h + 80; y += 120) {
+      for (let y = -120 + (this.scroll % 120); y < h + 120; y += 120) {
         g.fillRect(road.left + 30, y, road.width - 60, 2);
       }
 
       // Wide, high-detail red/white kerbs. They remain straight and never bend with the road.
       const kerbSegment = 42;
-      for (let y = -kerbSegment + (this.scroll % kerbSegment); y < h + kerbSegment; y += kerbSegment) {
-        const alternate = Math.floor((y - this.scroll) / kerbSegment) % 2 === 0;
+      const kerbOffset = this.scroll % (kerbSegment * 2);
+      let kerbIndex = 0;
+      for (let y = -kerbSegment * 2 + kerbOffset; y < h + kerbSegment; y += kerbSegment, kerbIndex++) {
+        const alternate = kerbIndex % 2 === 0;
         const red = alternate ? 0xe44343 : 0xf1eee4;
         const shadow = 0x101719;
         g.fillStyle(shadow, 1);
@@ -322,23 +320,6 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       g.fillStyle(0xf4f0e5, 1);
       g.fillRect(road.left + this.kerbWidth + 2, 0, 3, h);
       g.fillRect(road.right - this.kerbWidth - 5, 0, 3, h);
-
-      // Imola-inspired overhead bridge, crossing a straight track as scenery.
-      const bridgePeriod = h + 300;
-      const bridgeY = (this.scroll * 2.4 + 170) % bridgePeriod - 150;
-      g.fillStyle(0x090d0d, 0.42);
-      g.fillRoundedRect(road.left - 12, bridgeY + 27, road.width + 24, 20, 4);
-      g.fillStyle(0x69716e, 1);
-      g.fillRoundedRect(road.left - 18, bridgeY - 5, 18, 62, 3);
-      g.fillRoundedRect(road.right, bridgeY - 5, 18, 62, 3);
-      g.fillStyle(0x161e20, 1);
-      g.fillRoundedRect(road.left - 27, bridgeY - 15, road.width + 54, 28, 5);
-      g.fillStyle(0x929b95, 1);
-      g.fillRoundedRect(road.left - 22, bridgeY - 17, road.width + 44, 6, 2);
-      g.fillStyle(0xe7e5d9, 1);
-      g.fillRect(road.left - 15, bridgeY + 6, road.width + 30, 2);
-      this.bridgeLabel.setPosition(road.left + road.width / 2, bridgeY - 1);
-      this.bridgeLabel.setFontSize(Math.max(10, Math.min(18, w * 0.022)));
 
       this.obstacleGraphics.clear();
       for (const obstacle of this.obstacles) {
@@ -389,7 +370,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       if (!this.running) return;
       this.running = false;
       this.paused = false;
-      this.playEffect("crash");
+      this.playEffect();
       this.stopEngine();
       this.car.setVisible(false);
       this.callbacks.onGameOver(this.score);
