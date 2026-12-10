@@ -12,7 +12,7 @@ export class ThreeRaceEngine implements SceneHandle {
   readonly events = { emit: (event: string, value?: unknown) => this.emit(event, value) };
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(48, 1, 0.1, 260);
+  private camera = new THREE.PerspectiveCamera(42, 1, 0.1, 220);
   private clock = new THREE.Clock();
   private car = new THREE.Group();
   private carPaint!: THREE.MeshPhysicalMaterial;
@@ -64,8 +64,9 @@ export class ThreeRaceEngine implements SceneHandle {
 
     this.scene.background = new THREE.Color(0x9ab8ca);
     this.scene.fog = new THREE.Fog(0x9ab8ca, 95, 235);
-    this.camera.position.set(0, 15, 17);
-    this.camera.lookAt(0, 0, -9);
+    // High, near-overhead chase view with only a slight rearward tilt.
+    this.camera.position.set(0, 34, 14);
+    this.camera.lookAt(0, 0, 2);
 
     this.scene.add(new THREE.HemisphereLight(0xe5f2ff, 0x526047, 2.0));
     const sun = new THREE.DirectionalLight(0xffedcf, 3.2);
