@@ -41,7 +41,7 @@ export function GameCanvas({ onReady, onScore, onGameOver }: Props) {
             width: window.innerWidth,
             height: window.innerHeight,
           },
-          render: { antialias: true, pixelArt: false, roundPixels: true },
+          render: { antialias: true, pixelArt: false, roundPixels: false },
           input: { activePointers: 1 },
           scene: [SceneClass],
         });
