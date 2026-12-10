@@ -225,7 +225,7 @@ export class ThreeRaceEngine implements SceneHandle {
   private startRace() {
     this.running = true; this.paused = false; this.score = 0; this.distance = 0;
     this.speed = this.baseSpeed; this.elapsed = 0; this.spawnTimer = 1;
-    this.scroll = 0; this.playerX = 0; this.targetX = 0; this.car.position.x = 0;
+    this.scroll = 0; this.playerX = 0; this.targetX = 0; this.car.position.x = 0; this.car.visible = true;
     for (const obstacle of this.obstacles) this.scene.remove(obstacle.group);
     this.obstacles = []; this.callbacks.onScore(0, 0); this.startEngine();
   }
