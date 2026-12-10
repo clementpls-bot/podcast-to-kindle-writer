@@ -143,14 +143,40 @@ function GameHome() {
   return <main className={"game-shell " + (state === "playing" || state === "paused" ? "in-race" : "")}>
     <GameCanvas onReady={onReady} onScore={(value, nextSpeed) => { setScore(value); setSpeed(nextSpeed); }} onGameOver={onGameOver} />
     {(state === "menu" || state === "over") && <div className="home-screen">
-      <header className="home-topbar"><div className="brand-lockup"><span className="brand-mark">A</span><div><strong>APEX RUN</strong><small>ENDLESS CIRCUIT</small></div></div><div className="top-actions"><span className="coin-wallet"><Coins size={16}/>{coins.toLocaleString("fr-FR")}</span><button className="icon-button" onClick={toggleSound}>{sound ? <Volume2/> : <VolumeX/>}</button></div></header>
-      <button className="profile-chip" onClick={() => { setProfile(true); setProfileTab("success"); }}><span className="profile-avatar"><UserRound/></span><span className="profile-copy"><strong>{pseudo}</strong><small>{rank ? "CLASSEMENT #" + rank + (players ? " / " + players : "") : online ? "CLASSEMENT MONDIAL" : "CLASSEMENT À CONNECTER"}</small></span><span className="profile-score"><b>{record.toLocaleString("fr-FR")}</b><small>RECORD</small></span></button>
-      <section className="car-showcase"><div className="showcase-label"><span>VÉHICULE ACTUEL</span><b>01 / 01</b></div><div className="car-stage"><div className="stage-glow"/><div className="car-shadow"/><div className="showcase-car" style={{ "--car-color": current.hex } as CSSProperties}><span className="car-wing"/><span className="car-glass"/><span className="car-hood"/><span className="car-light left"/><span className="car-light right"/><span className="car-wheel wl"/><span className="car-wheel wr"/><span className="car-wheel bl"/><span className="car-wheel br"/></div><div className="stage-floor-line"/></div><div className="car-caption"><strong>APEX GT-R</strong><span>TRACK SPEC · PROPULSION</span></div></section>
-      {state === "over" && <div className="last-run-card"><div><small>DERNIÈRE COURSE</small><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong></div><div className="earned-coins"><Coins size={17}/> +{earned}</div></div>}
-      <footer className="home-dock"><button className="dock-button shop-dock" onClick={() => setShop(true)}><Store/><span>BOUTIQUE</span></button><button className="dock-button play-dock" disabled={!ready} onClick={start}><Play fill="currentColor"/><span>{ready ? "COMMENCER" : "CHARGEMENT…"}</span></button></footer>
+      <header className="sketch-header">
+        <button className="sketch-profile" onClick={() => { setProfile(true); setProfileTab("success"); }}>
+          <span className="profile-avatar"><UserRound/></span>
+          <span><strong>CLÉMENT</strong><small>PROFIL</small></span>
+        </button>
+        <div className="sketch-coins"><Coins size={17}/><b>{coins.toLocaleString("fr-FR")}</b></div>
+      </header>
+      <button className="sketch-player-strip" onClick={() => { setProfile(true); setProfileTab("success"); }}>
+        <span className="player-pseudo">{pseudo}</span>
+        <span className="player-ranking">CLASSEMENT MONDIAL</span>
+        <strong>{rank ? "#" + rank : "—"} <small>/ {players ?? "—"}</small></strong>
+      </button>
+      <section className="sketch-car-area">
+        <div className="showcase-car" style={{ "--car-color": current.hex } as CSSProperties}>
+          <span className="car-wing"/><span className="car-glass"/><span className="car-hood"/>
+          <span className="car-light left"/><span className="car-light right"/>
+          <span className="car-wheel wl"/><span className="car-wheel wr"/>
+          <span className="car-wheel bl"/><span className="car-wheel br"/>
+        </div>
+      </section>
+      {state === "over" && <div className="last-run-card">
+        <div><small>DERNIÈRE COURSE</small><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong></div>
+        <div className="earned-coins"><Coins size={17}/> +{earned}</div>
+      </div>}
+      <footer className="sketch-dock">
+        <button className="sketch-shop-button" onClick={() => setShop(true)}><Store/><span>BOUTIQUE</span></button>
+        <button className="sketch-track-button" disabled={!ready} onClick={start}><span>{ready ? "TRACK" : "CHARGEMENT…"}</span><Play fill="currentColor"/></button>
+      </footer>
       {shop && <div className="sheet-backdrop" onClick={() => setShop(false)}><section className="shop-sheet" onClick={(event) => event.stopPropagation()}>
         <div className="sheet-heading"><div><small>PERSONNALISATION</small><h2>BOUTIQUE</h2></div><button className="close-button" onClick={() => setShop(false)}><X/></button></div>
-        <div className="shop-preview" style={{ "--car-color": current.hex } as CSSProperties}><div className="showcase-car mini"><span className="car-wing"/><span className="car-glass"/><span className="car-hood"/><span className="car-wheel wl"/><span className="car-wheel wr"/><span className="car-wheel bl"/><span className="car-wheel br"/></div><strong>{current.name}</strong><small>APERÇU DU VÉHICULE</small></div>
+        <div className="shop-preview" style={{ "--car-color": current.hex } as CSSProperties}>
+          <div className="showcase-car mini"><span className="car-wing"/><span className="car-glass"/><span className="car-hood"/><span className="car-wheel wl"/><span className="car-wheel wr"/><span className="car-wheel bl"/><span className="car-wheel br"/></div>
+          <strong>{current.name}</strong><small>APERÇU DU VÉHICULE</small>
+        </div>
         <div className="shop-balance"><Coins size={16}/> SOLDE <b>{coins.toLocaleString("fr-FR")}</b></div>
         <div className="color-grid">{COLORS.map((item) => { const has = owned(item.id, item.price); const equipped = color === item.id; return <button key={item.id} className={"color-card " + (equipped ? "equipped" : "") + (!has && coins < item.price ? " unaffordable" : "")} onClick={() => buyColor(item)} style={{ "--swatch": item.hex } as CSSProperties}><span className="swatch-car"><i/></span><strong>{item.name}</strong><small>{equipped ? <><Check size={12}/> ÉQUIPÉE</> : has ? "ÉQUIPER" : <><Coins size={12}/> {item.price}</>}</small></button>; })}</div>
       </section></div>}
@@ -158,11 +184,38 @@ function GameHome() {
         <div className="sheet-heading"><div><small>ESPACE PILOTE</small><h2>PROFIL</h2></div><button className="close-button" onClick={() => setProfile(false)}><X/></button></div>
         <label className="field-label">PSEUDO EN LIGNE</label><div className="pseudo-editor"><input value={draft} maxLength={18} onChange={(event) => setDraft(event.target.value)}/><button onClick={savePseudo}>VALIDER</button></div>
         <div className="profile-tabs"><button className={profileTab === "success" ? "active" : ""} onClick={() => setProfileTab("success")}><Award/> SUCCÈS</button><button className={profileTab === "settings" ? "active" : ""} onClick={() => setProfileTab("settings")}><Settings/> PARAMÈTRES</button></div>
-        {profileTab === "success" ? <div className="achievement-list"><div className={record >= 1000 ? "earned" : ""}><Trophy/><span><b>Premier kilomètre</b><small>Parcourir 1 000 mètres</small></span><strong>{record >= 1000 ? "OBTENU" : record + "/1000"}</strong></div><div className={coins >= 500 ? "earned" : ""}><Coins/><span><b>Collectionneur</b><small>Posséder 500 pièces</small></span><strong>{coins >= 500 ? "OBTENU" : coins + "/500"}</strong></div><div className={ownedCount === COLORS.length ? "earned" : ""}><Flag/><span><b>Arc-en-ciel</b><small>Débloquer toutes les couleurs</small></span><strong>{ownedCount + "/" + COLORS.length}</strong></div><div className="leaderboard-mini"><small>CLASSEMENT MONDIAL {online ? "· EN LIGNE" : "· NON CONNECTÉ"}</small>{leaders.map((entry, i) => <p key={entry.pseudo + i}><b>#{i + 1} {entry.pseudo}</b><span>{entry.best_score.toLocaleString("fr-FR")} m</span></p>)}{players !== null && <small>{players.toLocaleString("fr-FR")} PILOTES CLASSÉS</small>}</div></div> : <div className="settings-list"><button onClick={toggleSound}>{sound ? <Volume2/> : <VolumeX/>}<span>Effets sonores</span><b>{sound ? "ACTIVÉS" : "COUPÉS"}</b></button><button onClick={() => setMusic((value) => !value)}><Music2/><span>Musique</span><b>{music ? "ACTIVÉE" : "COUPÉE"}</b></button><p>Préférences enregistrées sur cet appareil.</p></div>}
+        {profileTab === "success" ? <div className="achievement-list">
+          <div className={record >= 1000 ? "earned" : ""}><Trophy/><span><b>Premier kilomètre</b><small>Parcourir 1 000 mètres</small></span><strong>{record >= 1000 ? "OBTENU" : record + "/1000"}</strong></div>
+          <div className={coins >= 500 ? "earned" : ""}><Coins/><span><b>Collectionneur</b><small>Posséder 500 pièces</small></span><strong>{coins >= 500 ? "OBTENU" : coins + "/500"}</strong></div>
+          <div className={ownedCount === COLORS.length ? "earned" : ""}><Flag/><span><b>Arc-en-ciel</b><small>Débloquer toutes les couleurs</small></span><strong>{ownedCount + "/" + COLORS.length}</strong></div>
+          <div className="leaderboard-mini"><small>CLASSEMENT MONDIAL {online ? "· EN LIGNE" : "· NON CONNECTÉ"}</small>{leaders.map((entry, i) => <p key={entry.pseudo + i}><b>#{i + 1} {entry.pseudo}</b><span>{entry.best_score.toLocaleString("fr-FR")} m</span></p>)}{players !== null && <small>{players.toLocaleString("fr-FR")} PILOTES CLASSÉS</small>}</div>
+        </div> : <div className="settings-list">
+          <button onClick={toggleSound}>{sound ? <Volume2/> : <VolumeX/>}<span>Effets sonores</span><b>{sound ? "ACTIVÉS" : "COUPÉS"}</b></button>
+          <button onClick={() => setMusic((value) => !value)}><Music2/><span>Musique</span><b>{music ? "ACTIVÉE" : "COUPÉE"}</b></button>
+          <p>Préférences enregistrées sur cet appareil.</p>
+        </div>}
       </section></div>}
     </div>}
-    {state === "playing" && <><div className="race-topline"><div className="race-score"><small>DISTANCE</small><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong></div><div className="race-speed"><small>VITESSE</small><strong>{Math.round(speed)} <i>km/h</i></strong></div><button className="pause-button" onClick={pause}><Pause/></button></div><div className="race-controls-hint">GLISSE POUR DIRIGER</div></>}
-    {state === "paused" && <div className="pause-overlay"><section className="pause-board"><div className="pause-left"><small>COURSE SUSPENDUE</small><h2>PAUSE</h2><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong><div className="pause-tools"><button onClick={toggleSound}>{sound ? <Volume2/> : <VolumeX/>}</button><button onClick={() => setMusic((value) => !value)}><Music2/></button><button onClick={() => setState("menu")}><Home/></button><button onClick={resume}><Play/></button></div></div><div className="pause-right"><small>RÉCAPITULATIF</small><h3>SCORE</h3><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong><div><span>VITESSE</span><b>{Math.round(speed)} km/h</b></div><div><span>RECORD</span><b>{record.toLocaleString("fr-FR")} m</b></div><button className="resume-button" onClick={resume}>REPRENDRE <ChevronRight/></button></div></section></div>}
+    {state === "playing" && <><div className="race-topline">
+      <div className="race-score"><small>DISTANCE</small><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong></div>
+      <div className="race-speed"><small>VITESSE</small><strong>{Math.round(speed)} <i>km/h</i></strong></div>
+      <button className="pause-button" onClick={pause}><Pause/></button>
+    </div><div className="race-controls-hint">GLISSE POUR DIRIGER</div></>}
+    {state === "paused" && <div className="pause-overlay"><section className="pause-board">
+      <div className="pause-left"><small>COURSE SUSPENDUE</small><h2>PAUSE</h2><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong>
+        <div className="pause-tools">
+          <button onClick={toggleSound}>{sound ? <Volume2/> : <VolumeX/>}</button>
+          <button onClick={() => setMusic((value) => !value)}><Music2/></button>
+          <button onClick={() => setState("menu")}><Home/></button>
+          <button onClick={resume}><Play/></button>
+        </div>
+      </div>
+      <div className="pause-right"><small>COURSE EN COURS</small><h3>SCORE</h3><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong>
+        <div><span>VITESSE</span><b>{Math.round(speed)} km/h</b></div>
+        <div><span>RECORD</span><b>{record.toLocaleString("fr-FR")} m</b></div>
+        <button className="resume-button" onClick={resume}>REPRENDRE <ChevronRight/></button>
+      </div>
+    </section></div>}
     {state === "over" && <div className="game-over-overlay"><section><small>FIN DE SESSION</small><h2>COURSE<br/><em>TERMINÉE</em></h2><strong>{score.toLocaleString("fr-FR")} <i>m</i></strong><p><Coins/> +{earned} PIÈCES GAGNÉES</p><button onClick={() => setState("menu")}><Home/> RETOUR À L'ACCUEIL</button></section></div>}
   </main>;
 }
