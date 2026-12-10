@@ -159,10 +159,15 @@ export class ThreeRaceEngine implements SceneHandle {
     this.carPaint = new THREE.MeshPhysicalMaterial({ color: 0xd9363e, roughness: 0.24, metalness: 0.58, clearcoat: 1, clearcoatRoughness: 0.12 });
     const dark = this.material(0x101518, 0.52, 0.35);
     const glass = new THREE.MeshPhysicalMaterial({ color: 0x183342, roughness: 0.12, metalness: 0.35, clearcoat: 1 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.48, 3.55, 4, 2, 8), this.carPaint);
-    body.position.y = 0.58; body.castShadow = true; this.car.add(body);
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.84, 1.15, 4), this.carPaint);
-    nose.rotation.x = Math.PI / 2; nose.position.set(0, 0.58, -2.05); nose.scale.set(1, 0.52, 1); nose.castShadow = true; this.car.add(nose);
+    const bodyShape = new THREE.Shape();
+    bodyShape.moveTo(-0.42, 0.08); bodyShape.lineTo(-0.76, 0.12); bodyShape.lineTo(-0.91, 0.29);
+    bodyShape.lineTo(-0.84, 0.55); bodyShape.lineTo(-0.62, 0.72); bodyShape.lineTo(0.62, 0.72);
+    bodyShape.lineTo(0.84, 0.55); bodyShape.lineTo(0.91, 0.29); bodyShape.lineTo(0.76, 0.12);
+    bodyShape.lineTo(0.42, 0.08); bodyShape.closePath();
+    const bodyGeo = new THREE.ExtrudeGeometry(bodyShape, { depth: 3.7, bevelEnabled: true, bevelSegments: 5, steps: 1, bevelSize: 0.11, bevelThickness: 0.1, curveSegments: 12 });
+    const body = new THREE.Mesh(bodyGeo, this.carPaint); body.position.set(0, 0.28, -1.85); this.car.add(body);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.68, 24, 16), this.carPaint);
+    nose.scale.set(0.75, 0.28, 1.15); nose.position.set(0, 0.48, -1.78); this.car.add(nose);
     const cockpit = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.42, 1.52), glass);
     cockpit.position.set(0, 0.94, -0.05); cockpit.castShadow = true; this.car.add(cockpit);
     const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.12, 1.22), this.material(0x8ba9b4, 0.22, 0.45));
@@ -182,6 +187,8 @@ export class ThreeRaceEngine implements SceneHandle {
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.12), headlightMat);
       lamp.position.set(x, 0.65, -2.05); this.car.add(lamp);
     }
+    const contactShadow = new THREE.Mesh(new THREE.CircleGeometry(1.45, 48), new THREE.MeshBasicMaterial({ color: 0x101514, transparent: true, opacity: 0.24, depthWrite: false }));
+    contactShadow.rotation.x = -Math.PI / 2; contactShadow.scale.set(1.05, 1.7, 1); contactShadow.position.set(0, 0.015, 0.1); this.car.add(contactShadow);
     this.car.position.set(0, 0, 6);
     this.car.scale.set(0.92, 0.92, 0.92);
     this.scene.add(this.car);
