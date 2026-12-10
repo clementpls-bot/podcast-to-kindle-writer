@@ -26,7 +26,9 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
     private paused = false;
     private score = 0;
     private distance = 0;
-    private speed = 270;
+    private speed = 540;
+    private readonly baseGameSpeed = 540;
+    private readonly maxGameSpeed = 1660;
     private elapsed = 0;
     private spawnTimer = 0;
     private scroll = 0;
@@ -165,7 +167,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       this.paused = false;
       this.score = 0;
       this.distance = 0;
-      this.speed = 270;
+      this.speed = this.baseGameSpeed;
       this.elapsed = 0;
       this.spawnTimer = 0.95;
       this.scroll = 0;
@@ -178,7 +180,7 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       this.car.setVisible(true);
       this.car.setScale(this.carWidth / 50, this.carHeight / 100);
       this.startEngine();
-      this.callbacks.onScore(0, this.speed);
+      this.callbacks.onScore(0, 0);
       this.drawScene();
     }
 
@@ -186,8 +188,9 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       if (!this.running || this.paused) return;
       const dt = Math.min(deltaMs / 1000, 0.04);
       this.elapsed += dt;
-      this.speed = 270 + Math.min(this.score * 1.65, 560);
-      this.distance += (this.speed * dt) / 27;
+      // World movement is twice as fast as the previous build. The HUD uses a separate, realistic 0–250 km/h scale.
+      this.speed = this.baseGameSpeed + Math.min(this.score * 3.3, this.maxGameSpeed - this.baseGameSpeed);
+      this.distance += (this.speed * dt) / 54;
       this.score = Math.floor(this.distance);
       // Keep a continuous distance counter. Each visual layer wraps on its own exact tile period.
       this.scroll += this.speed * dt;
@@ -235,7 +238,8 @@ export function createRaceScene(PhaserRuntime: typeof Phaser, callbacks: RaceEve
       }
 
       this.updateParticles(dt);
-      this.callbacks.onScore(this.score, this.speed);
+      const displayedSpeed = ((this.speed - this.baseGameSpeed) / (this.maxGameSpeed - this.baseGameSpeed)) * 250;
+      this.callbacks.onScore(this.score, displayedSpeed);
       this.drawScene();
       this.updateEngine();
     }
