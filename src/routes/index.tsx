@@ -47,8 +47,8 @@ function GameHome() {
   const colorRef = useRef(color);
   soundRef.current = sound;
   colorRef.current = color;
-  const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  const url = import.meta.env["VITE_SUPABASE_URL"] as string | undefined;
+  const key = import.meta.env["VITE_SUPABASE_ANON_KEY"] as string | undefined;
 
   const refreshRank = useCallback(async () => {
     if (!url || !key) { setOnline(false); return; }
