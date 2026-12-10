@@ -248,7 +248,9 @@ export class ThreeRaceEngine implements SceneHandle {
     this.playerX = THREE.MathUtils.damp(this.playerX, this.targetX, 5.8, dt);
     this.car.position.x = this.playerX;
     this.car.rotation.z = THREE.MathUtils.damp(this.car.rotation.z, (this.targetX - this.playerX) * -0.055, 5, dt);
-    const worldSpeed = this.speed * 0.014;
+    // The 3D world uses a gentler scale than the internal speedometer value.
+    // This keeps the visual approach speed readable and gives the player time to react.
+    const worldSpeed = this.speed * 0.007;
     for (const curb of this.kerbs) {
       curb.position.z += worldSpeed;
       if (curb.position.z > 15) curb.position.z -= 114.4;
@@ -263,7 +265,7 @@ export class ThreeRaceEngine implements SceneHandle {
       obstacle.lane = THREE.MathUtils.randFloat(-3.1, 3.1);
       obstacle.group.position.x = obstacle.lane;
       this.obstacles.push(obstacle);
-      this.spawnTimer = Math.max(0.72, 1.65 - this.score * 0.0012) + Math.random() * 0.4;
+      this.spawnTimer = Math.max(1.45, 2.4 - this.score * 0.00065) + Math.random() * 0.55;
     }
     for (let i = this.obstacles.length - 1; i >= 0; i--) {
       const item = this.obstacles[i]!;
